@@ -4,16 +4,19 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 from backend.extensions import db
 from backend.models.user import User
+from backend.email_verification import send_signup_verification
+from sqlalchemy import func
 
 import os
+import re
 import secrets
 
 from google.oauth2 import id_token
 from google.auth.transport import requests as google_requests
 
-
 auth_bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 
+EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 # --------------------------------------------------
 # Register a new user
@@ -26,6 +29,7 @@ def register():
 
     username = data.get("username", "").strip()
     password = data.get("password", "")
+    email = str(data.get("email") or "").strip().lower()
 
     if not username or not password:
         return jsonify({
@@ -41,6 +45,23 @@ def register():
         return jsonify({
             "message": "Password must contain at least 6 characters."
         }), 400
+
+    # The email is optional. It is only saved after the owner clicks the
+    # confirmation link that we send to it.
+    if email:
+        if len(email) > 255 or not EMAIL_PATTERN.match(email):
+            return jsonify({
+                "message": "Enter a valid email address, or leave it empty."
+            }), 400
+
+        email_in_use = User.query.filter(
+            func.lower(User.email) == email
+        ).first()
+
+        if email_in_use:
+            return jsonify({
+                "message": "That email address is already used by another account."
+            }), 409
 
     existing_user = User.query.filter_by(
         username=username
@@ -61,10 +82,25 @@ def register():
     db.session.add(new_user)
     db.session.commit()
 
-    return jsonify({
-        "message": "Account created successfully."
-    }), 201
+    message = "Account created successfully."
 
+    if email:
+        # The account exists either way. A problem with the email never
+        # blocks registration.
+        if send_signup_verification(new_user, email) == "sent":
+            message = (
+                "Account created. We sent a confirmation link to your email. "
+                "Open it to enable password reset (check your spam folder too)."
+            )
+        else:
+            message = (
+                "Account created. We could not send the confirmation email "
+                "right now. You can add your email later from your profile."
+            )
+
+    return jsonify({
+        "message": message
+    }), 201
 
 # --------------------------------------------------
 # Login an existing user

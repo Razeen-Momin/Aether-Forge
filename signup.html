@@ -155,13 +155,25 @@
         justify-content: center;
         width: 100%;
       }
+      .optional {
+        color: var(--muted);
+        font-weight: 400;
+      }
+      .field-hint {
+        margin: -8px 0 16px;
+        font-size: 0.8rem;
+        color: var(--muted);
+        line-height: 1.5;
+      }
     </style>
     <link rel="stylesheet" href="theme.css" />
   </head>
   <body>
     <header class="auth-top">
       <a href="index.html" class="logo-block">
-        <img src="logo.svg" alt="" class="logo-mark" /><span class="logo-text">Aether <b>Forge</b></span>
+        <img src="logo.svg" alt="" class="logo-mark" /><span class="logo-text"
+          >Aether <b>Forge</b></span
+        >
       </a>
       <button
         id="themeToggle"
@@ -181,6 +193,16 @@
             <label for="username">Username</label>
             <input type="text" id="username" required autocomplete="username" />
           </div>
+          <div class="input-group">
+            <label for="email">
+              Email address <span class="optional">(optional)</span>
+            </label>
+            <input type="email" id="email" autocomplete="email" />
+          </div>
+          <p class="field-hint">
+            Needed to reset a forgotten password. We will send you a
+            confirmation link.
+          </p>
           <div class="input-group">
             <label for="password">Password</label>
             <input
@@ -211,6 +233,7 @@
       registerForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         const username = document.getElementById("username").value;
+        const email = document.getElementById("email").value.trim();
         const password = document.getElementById("password").value;
         setStatus("info", "Creating your account...");
 
@@ -218,12 +241,15 @@
           const response = await fetch("/api/auth/register", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ username, password }),
+            body: JSON.stringify({ username, password, email }),
           });
           const data = await response.json();
           if (response.ok) {
-            setStatus("ok", "Account created. Redirecting to sign in...");
-            setTimeout(() => (window.location.href = "login.html"), 1500);
+            setStatus("ok", data.message + " Redirecting to sign in...");
+            setTimeout(
+              () => (window.location.href = "login.html"),
+              email ? 5000 : 1500,
+            );
           } else {
             setStatus("err", data.message || "Registration failed.");
           }

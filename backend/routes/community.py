@@ -4,7 +4,7 @@ from datetime import datetime
 
 import requests
 from flask import Blueprint, Response, current_app, jsonify, request, session
-from sqlalchemy import desc,func, or_
+from sqlalchemy import asc, desc, func, or_
 from werkzeug.utils import secure_filename
 
 from backend.extensions import db
@@ -183,11 +183,30 @@ def _asset_json(asset, owner_name=None):
         ),
     }
 
+def _sort_order(sort):
+    """ORDER BY terms for the Community list. The final id term keeps the
+    order stable, so "Load more" never repeats or skips a model."""
+    title_lower = func.lower(CommunityAsset.title)
+
+    if sort == "oldest":
+        return (asc(CommunityAsset.created_at), asc(CommunityAsset.id))
+    if sort == "downloads":
+        return (
+            desc(CommunityAsset.downloads_count),
+            desc(CommunityAsset.created_at),
+            desc(CommunityAsset.id),
+        )
+    if sort == "title":
+        return (asc(title_lower), asc(CommunityAsset.id))
+
+    return (desc(CommunityAsset.created_at), desc(CommunityAsset.id))
+
 
 @community_bp.get("")
 def list_community_assets():
     search = (request.args.get("q") or "").strip()[:100]
     category = (request.args.get("category") or "").strip()[:60]
+    sort = (request.args.get("sort") or "newest").strip()
     try:
         page = max(1, int(request.args.get("page", 1)))
         per_page = min(40, max(1, int(request.args.get("per_page", 20))))
@@ -222,7 +241,7 @@ def list_community_assets():
         query = query.filter(CommunityAsset.category == category)
 
     total = query.count()
-    rows = query.order_by(desc(CommunityAsset.created_at)).offset(
+    rows = query.order_by(*_sort_order(sort)).offset(
         (page - 1) * per_page
     ).limit(per_page).all()
 
@@ -620,7 +639,20 @@ def update_community_asset_file(asset_id):
     if len(file_data) > 50 * 1024 * 1024:
         return jsonify({"message": "File exceeds the 50 MB limit."}), 400
 
-    
+        # Only block when the new version is BIGGER and would pass the limit,
+    # so a user at the limit can still save a same-size or smaller edit.
+    old_size = asset.file_size or 0
+    if len(file_data) > old_size:
+        limit = _storage_limit_bytes()
+        used_by_others = _storage_used_bytes(user_id) - old_size
+        if used_by_others + len(file_data) > limit:
+            return jsonify({
+                "message": (
+                    f"Not enough storage to save this version. The limit is "
+                    f"{_megabytes(limit)}. Delete a model or reduce the "
+                    "model size."
+                )
+            }), 413
 
     supabase_url = os.getenv("SUPABASE_URL")
     service_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")

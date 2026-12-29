@@ -688,6 +688,22 @@
           margin-left: 0;
         }
       }
+            /* sorting and Load more */
+      .load-more-row {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        margin: 28px 0 8px;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .load-more-row[hidden] {
+        display: none;
+      }
+      .load-more-row .btn {
+        min-width: 160px;
+      }
     </style>
     <link rel="stylesheet" href="theme.css" />
   </head>
@@ -732,6 +748,11 @@
           <option>Vehicles</option>
           <option>Nature</option>
           <option>Other</option></select
+        ><select id="sortFilter" aria-label="Sort models">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="downloads">Most downloaded</option>
+          <option value="title">Title A–Z</option></select
         ><button class="btn" id="uploadOpen">＋ Upload model</button>
       </div>
       <div class="tabs">
@@ -741,6 +762,12 @@
       <section id="assetGrid" class="grid">
         <div class="loading">Loading community models…</div>
       </section>
+            <div class="load-more-row" id="loadMoreRow" hidden>
+        <span id="resultCount"></span>
+        <button class="btn secondary" id="loadMoreBtn" type="button">
+          Load more
+        </button>
+      </div>
       <p class="small-note">
         Supported uploads: OBJ, GLB, GLTF, FBX, STL, PLY, 3MF and USDZ · Maximum
         file size: 50 MB. GLTF files that depend on separate textures or .bin
@@ -1125,35 +1152,107 @@
           backfillRunning = false;
         }
       }
+            // ---------- loading the list: first page, then "Load more" ----------
+      const PAGE_SIZE = 12;
+      let currentPage = 1;
+      let totalAssets = 0;
+      let loadedAssets = 0;
+      let loadingMore = false;
+
+      function buildListParams(page) {
+        const params = new URLSearchParams();
+        const q = document.getElementById("searchInput").value.trim();
+        const category = document.getElementById("categoryFilter").value;
+        const sort = document.getElementById("sortFilter").value;
+        if (q) params.set("q", q);
+        if (category) params.set("category", category);
+        if (sort) params.set("sort", sort);
+        if (activeTab === "mine") params.set("mine", "true");
+        params.set("page", page);
+        params.set("per_page", PAGE_SIZE);
+        return params;
+      }
+
+      function updateLoadMore() {
+        const row = document.getElementById("loadMoreRow");
+        const button = document.getElementById("loadMoreBtn");
+
+        if (!totalAssets) {
+          row.hidden = true;
+          return;
+        }
+        row.hidden = false;
+        document.getElementById("resultCount").textContent =
+          `Showing ${loadedAssets} of ${totalAssets} models`;
+        button.hidden = loadedAssets >= totalAssets;
+      }
+
+      // Loads page 1 again. Used after searching, filtering, sorting,
+      // uploading, editing or deleting.
       async function loadAssets() {
         grid.innerHTML = '<div class="loading">Loading…</div>';
+        document.getElementById("loadMoreRow").hidden = true;
         hideNotice();
-        try {
-          const q = document.getElementById("searchInput").value.trim();
-          const category = document.getElementById("categoryFilter").value;
-          const params = new URLSearchParams();
-          if (q) params.set("q", q);
-          if (category) params.set("category", category);
-          if (activeTab === "mine") {
-            if (!currentUser) {
-              grid.innerHTML =
-                '<div class="empty">Please log in to view your uploads.</div>';
-              return;
-            }
+        currentPage = 1;
+        totalAssets = 0;
+        loadedAssets = 0;
 
-            params.set("mine", "true");
+        try {
+          if (activeTab === "mine" && !currentUser) {
+            grid.innerHTML =
+              '<div class="empty">Please log in to view your uploads.</div>';
+            return;
           }
 
-          const data = await api("/api/community?" + params.toString());
+          const data = await api("/api/community?" + buildListParams(1).toString());
           const assets = data.assets || [];
+          totalAssets = data.total || 0;
+          loadedAssets = assets.length;
+
           grid.innerHTML = assets.length
             ? assets.map(card).join("")
             : `<div class="empty">${activeTab === "mine" ? "You have not uploaded any models yet." : "No models found. Try another search or upload the first model."}</div>`;
-          backfillThumbnails(assets); // runs in the background
+
+          updateLoadMore();
+          if (typeof backfillThumbnails === "function") {
+            backfillThumbnails(assets); // runs in the background
+          }
         } catch (error) {
           grid.innerHTML =
             '<div class="empty">Could not load community models.</div>';
           showNotice(error.message, true);
+        }
+      }
+
+      // Adds the next page below the models that are already shown
+      async function loadMoreAssets() {
+        if (loadingMore || loadedAssets >= totalAssets) return;
+        loadingMore = true;
+
+        const button = document.getElementById("loadMoreBtn");
+        button.disabled = true;
+        button.textContent = "Loading…";
+
+        try {
+          const data = await api(
+            "/api/community?" + buildListParams(currentPage + 1).toString(),
+          );
+          const assets = data.assets || [];
+          currentPage += 1;
+          totalAssets = data.total || totalAssets;
+          loadedAssets += assets.length;
+
+          grid.insertAdjacentHTML("beforeend", assets.map(card).join(""));
+          if (typeof backfillThumbnails === "function") {
+            backfillThumbnails(assets);
+          }
+        } catch (error) {
+          showNotice(error.message, true);
+        } finally {
+          loadingMore = false;
+          button.disabled = false;
+          button.textContent = "Load more";
+          updateLoadMore();
         }
       }
       document.getElementById("searchInput").addEventListener("input", () => {
@@ -1163,6 +1262,12 @@
       document
         .getElementById("categoryFilter")
         .addEventListener("change", loadAssets);
+      document
+        .getElementById("sortFilter")
+        .addEventListener("change", loadAssets);
+      document
+        .getElementById("loadMoreBtn")
+        .addEventListener("click", loadMoreAssets);
       document.querySelectorAll(".tab").forEach((button) =>
         button.addEventListener("click", () => {
           document
