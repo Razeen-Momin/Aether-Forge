@@ -16,6 +16,7 @@ from dotenv import load_dotenv
 from backend.routes.profile import profile_bp
 from backend.models.password_reset import PasswordResetToken
 from backend.routes.password_reset import password_reset_bp
+from backend.routes.health import health_bp
 
 
 def create_app():
@@ -73,6 +74,7 @@ def create_app():
     app.register_blueprint(community_bp)
     app.register_blueprint(profile_bp)
     app.register_blueprint(password_reset_bp)
+    app.register_blueprint(health_bp)
 
     # -----------------------------
     # Frontend files
