@@ -208,6 +208,20 @@ def create_app():
             "editor-theme.css"
         )
 
+    @app.route("/settings.html")
+    def settings_page():
+        return send_from_directory(
+            PROJECT_ROOT,
+            "settings.html"
+        )
+
+    @app.route("/settings.js")
+    def settings_js():
+        return send_from_directory(
+            PROJECT_ROOT,
+            "settings.js"
+        )
+
     # -----------------------------
     # Create database tables
     # -----------------------------

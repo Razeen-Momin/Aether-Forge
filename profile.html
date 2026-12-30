@@ -484,13 +484,24 @@
           font-size: 1.8rem;
         }
       }
+      a.tag-link {
+        text-decoration: none;
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+      a.tag-link:hover {
+        background: rgba(var(--accent-rgb), 0.1);
+      }
     </style>
     <link rel="stylesheet" href="theme.css" />
   </head>
   <body>
     <nav>
       <a href="index.html" class="logo-block"
-        ><img src="logo.svg" alt="" class="logo-mark" /><span class="logo-text">Aether <b>Forge</b></span></a>
+        ><img src="logo.svg" alt="" class="logo-mark" /><span class="logo-text"
+          >Aether <b>Forge</b></span
+        ></a
+      >
       <div class="nav-links">
         <a href="index.html" class="nav-link">Home</a>
         <a href="projects.html" class="nav-link">Projects</a>
@@ -800,6 +811,7 @@ ${u.pending_email ? `<div class="info-box" style="margin-bottom: 12px">Waiting f
                 <div class="pf-tags">
                   <span class="tag">${u.sign_in_method === "google" ? "Google account" : "Password account"}</span>
                   <span class="tag">Member since ${formatDate(u.created_at)}</span>
+                  <a href="settings.html" class="tag tag-link">⚙ Settings</a>
                 </div>
               </div>
             </div>

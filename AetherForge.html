@@ -10,6 +10,7 @@
 
     <title>Aether Forge | 3D Workspace</title>
     <script src="theme.js"></script>
+    <script src="settings.js"></script>
 
     <style>
       * {
@@ -2338,10 +2339,31 @@
 
       scene.fog = new THREE.FogExp2(0xc7d2d9, 0.018);
 
+            /* USER SETTINGS (chosen on settings.html, saved in this browser) */
+      const SETTINGS = Object.assign(
+        {
+          showGrid: true,
+          autosave: true,
+          autosaveSeconds: 2,
+          snapOnStart: false,
+          snapMove: 0.5,
+          snapRotate: 15,
+          snapScale: 0.1,
+          fov: 45,
+          navSpeed: 1,
+          smoothCamera: true,
+          quality: "high",
+          newObjectColor: "#8f82f5",
+          newObjectGlow: 0,
+          newObjectOpacity: 1,
+        },
+        window.AFSettings ? window.AFSettings.get() : {},
+      );
+
       /* CAMERA */
 
       const camera = new THREE.PerspectiveCamera(
-        45,
+        SETTINGS.fov,
         window.innerWidth / window.innerHeight,
         0.1,
         10000,
@@ -2355,8 +2377,13 @@
         antialias: true,
       });
 
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
+            renderer.setPixelRatio(
+        Math.min(
+          window.devicePixelRatio,
+          { performance: 1, balanced: 1.5, high: 2 }[SETTINGS.quality] || 2,
+        ),
+      );
+      
       renderer.setSize(window.innerWidth, window.innerHeight);
 
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -2382,7 +2409,10 @@
 
       const orbit = new OrbitControls(camera, renderer.domElement);
 
-      orbit.enableDamping = true;
+      orbit.enableDamping = SETTINGS.smoothCamera;
+      orbit.rotateSpeed = SETTINGS.navSpeed;
+      orbit.zoomSpeed = SETTINGS.navSpeed;
+      orbit.panSpeed = SETTINGS.navSpeed;
 
       const transform = new TransformControls(camera, renderer.domElement);
 
@@ -2512,9 +2542,9 @@
 ========================================= */
 
       function createMaterial(
-        color = 0x8f82f5,
-        glow = 0,
-        opacity = 1,  
+        color = parseInt(SETTINGS.newObjectColor.slice(1), 16),
+        glow = SETTINGS.newObjectGlow,
+        opacity = SETTINGS.newObjectOpacity,  
         wireframe = false,
       ) {
         return new THREE.MeshStandardMaterial({
@@ -5632,7 +5662,8 @@
         workspaceStateEl.className = `save-state ${state}`;
       }
 
-      function scheduleAutosave() {
+            function scheduleAutosave() {
+        if (!SETTINGS.autosave) return; // turned off in Settings
         if (!projectId || projectLoading || isSaving) return;
 
         clearTimeout(autosaveTimer);
@@ -5640,7 +5671,7 @@
           if (!projectLoading && !isSaving) {
             saveProject();
           }
-        }, 1800);
+        }, SETTINGS.autosaveSeconds * 1000);
       }
 
       function getObjectTriangleCount(object) {
@@ -5712,35 +5743,41 @@
         frameObjects(constructionZone.children.filter((obj) => obj.isMesh));
       }
 
-      function setSnap(enabled) {
+            function setSnap(enabled, silent = false) {
         snapEnabled = enabled;
 
         if (transform.setTranslationSnap) {
-          transform.setTranslationSnap(enabled ? 0.5 : null);
+          transform.setTranslationSnap(enabled ? SETTINGS.snapMove : null);
         }
         if (transform.setRotationSnap) {
           transform.setRotationSnap(
-            enabled ? THREE.MathUtils.degToRad(15) : null,
+            enabled ? THREE.MathUtils.degToRad(SETTINGS.snapRotate) : null,
           );
         }
         if (transform.setScaleSnap) {
-          transform.setScaleSnap(enabled ? 0.1 : null);
+          transform.setScaleSnap(enabled ? SETTINGS.snapScale : null);
         }
 
         snapButton?.classList.toggle("active", enabled);
         updateWorkspaceStats();
-        showStatus(`Snap ${enabled ? "enabled" : "disabled"}`);
+        if (!silent) showStatus(`Snap ${enabled ? "enabled" : "disabled"}`);
       }
 
       frameButton?.addEventListener("click", frameSelected);
-
+      
       gridButton?.addEventListener("click", () => {
-        gridHelper.visible = !gridHelper.visible;
-        gridButton.classList.toggle("active", gridHelper.visible);
-        showStatus(`Grid ${gridHelper.visible ? "visible" : "hidden"}`);
+        grid.visible = !grid.visible;
+        gridButton.classList.toggle("active", grid.visible);
+        showStatus(`Grid ${grid.visible ? "visible" : "hidden"}`);
       });
 
       snapButton?.addEventListener("click", () => setSnap(!snapEnabled));
+
+      
+      /* Apply the start-up preferences from Settings */
+      grid.visible = SETTINGS.showGrid;
+      gridButton?.classList.toggle("active", grid.visible);
+      if (SETTINGS.snapOnStart) setSnap(true, true);
 
       /* Project metadata */
       (async function loadWorkspaceMetadata() {

@@ -1,0 +1,1050 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AETHER FORGE | Settings</title>
+    <link rel="icon" type="image/svg+xml" href="logo.svg" />
+    <script src="theme.js"></script>
+    <script src="settings.js"></script>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--text);
+        overflow-x: hidden;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      /* ================= NAVIGATION ================= */
+      nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 50px;
+        background: var(--nav-bg);
+        backdrop-filter: blur(15px);
+        border-bottom: 1px solid var(--line);
+        position: relative;
+        z-index: 100;
+        gap: 24px;
+      }
+      .logo-block {
+        display: flex;
+        align-items: center;
+        text-decoration: none;
+        flex-shrink: 0;
+      }
+      .logo-img {
+        height: 64px;
+        width: auto;
+        opacity: 0.9;
+        transition:
+          transform 0.3s ease,
+          opacity 0.3s;
+      }
+      .logo-block:hover .logo-img {
+        transform: scale(1.04);
+        opacity: 1;
+      }
+      .nav-links {
+        display: flex;
+        gap: 30px;
+        align-items: center;
+      }
+      .nav-link {
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 14px;
+        transition: color 0.3s;
+        position: relative;
+        padding-bottom: 5px;
+        white-space: nowrap;
+      }
+      .nav-link:hover,
+      .nav-link.active {
+        color: var(--accent);
+      }
+      .nav-link::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: var(--accent);
+        transition: width 0.3s ease;
+      }
+      .nav-link:hover::after,
+      .nav-link.active::after {
+        width: 100%;
+      }
+      #auth-section {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        flex-shrink: 0;
+      }
+      .btn-nav-login,
+      .btn-nav-register,
+      .btn-nav-logout {
+        padding: 8px 18px;
+        font-size: 13px;
+        border-radius: 8px;
+        transition: 0.3s;
+        white-space: nowrap;
+      }
+      .btn-nav-login,
+      .btn-nav-register {
+        background: rgba(var(--accent-rgb), 0.1);
+        border: 1px solid var(--accent);
+        color: var(--accent);
+        text-decoration: none;
+      }
+      .btn-nav-login:hover,
+      .btn-nav-register:hover {
+        background: var(--accent);
+        color: var(--on-accent);
+      }
+      .btn-nav-logout {
+        background: rgba(var(--danger-rgb), 0.1);
+        border: 1px solid var(--danger);
+        color: var(--danger);
+        cursor: pointer;
+      }
+      .btn-nav-logout:hover {
+        background: var(--danger);
+        color: #fff;
+      }
+      .operative-badge {
+        color: var(--text);
+        font-size: 13px;
+        background: rgba(var(--accent-rgb), 0.1);
+        padding: 8px 18px;
+        border-radius: 8px;
+        border: 1px solid rgba(var(--accent-rgb), 0.3);
+        white-space: nowrap;
+      }
+
+      /* ================= PAGE LAYOUT ================= */
+      main {
+        width: min(1100px, 92%);
+        margin: 40px auto 80px;
+        display: grid;
+        gap: 22px;
+      }
+
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow:
+          0 1px 2px var(--shadow),
+          0 8px 24px var(--shadow);
+        padding: 24px;
+      }
+
+      .card h2 {
+        font-size: 1.05rem;
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+
+      .card .sub {
+        color: var(--muted);
+        font-size: 0.85rem;
+        margin-bottom: 16px;
+      }
+
+      /* ================= PROFILE HEADER ================= */
+      .pf-header {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        flex-wrap: wrap;
+      }
+      .pf-avatar {
+        width: 84px;
+        height: 84px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: #fff;
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        flex-shrink: 0;
+      }
+      .pf-info h1 {
+        font-size: 1.7rem;
+        margin-bottom: 4px;
+        word-break: break-word;
+      }
+      .pf-email {
+        color: var(--muted);
+        font-size: 0.95rem;
+        margin-bottom: 10px;
+        word-break: break-all;
+      }
+      .pf-tags {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .tag {
+        font-size: 0.78rem;
+        padding: 4px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        color: var(--muted);
+        background: var(--surface-2);
+      }
+
+      /* ================= STATS ================= */
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+      .stat {
+        text-align: left;
+      }
+      .stat .num {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--accent);
+        line-height: 1.1;
+      }
+      .stat .label {
+        color: var(--muted);
+        font-size: 0.85rem;
+        margin-top: 4px;
+      }
+
+      /* ================= LISTS ================= */
+      .two-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+      }
+      .card-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .card-head h2 {
+        margin: 0;
+      }
+      .card-head a {
+        font-size: 0.85rem;
+        color: var(--accent);
+        text-decoration: none;
+      }
+      .card-head a:hover {
+        text-decoration: underline;
+      }
+
+      .list {
+        display: grid;
+        gap: 10px;
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface);
+        text-decoration: none;
+        transition:
+          border-color 0.2s,
+          transform 0.2s;
+      }
+      a.row:hover {
+        border-color: var(--accent);
+        transform: translateY(-1px);
+      }
+      .row .title {
+        font-weight: 600;
+        font-size: 0.95rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .row .meta {
+        color: var(--muted);
+        font-size: 0.8rem;
+        margin-top: 2px;
+      }
+      .row .right {
+        color: var(--muted);
+        font-size: 0.8rem;
+        white-space: nowrap;
+        text-align: right;
+      }
+      .row .left {
+        min-width: 0;
+      }
+      .empty {
+        color: var(--muted);
+        font-size: 0.9rem;
+        padding: 18px;
+        text-align: center;
+        border: 1px dashed var(--line);
+        border-radius: 10px;
+      }
+      .empty a {
+        color: var(--accent);
+      }
+
+      /* ================= SETTINGS ================= */
+      .form-grid {
+        display: grid;
+        gap: 12px;
+        max-width: 420px;
+      }
+      label {
+        display: block;
+        font-size: 0.82rem;
+        color: var(--muted);
+        margin-bottom: 5px;
+      }
+      input[type="password"],
+      input[type="text"],
+      textarea {
+        width: 100%;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        color: var(--text);
+        padding: 12px 14px;
+        outline: none;
+        font-size: 0.95rem;
+      }
+      textarea {
+        resize: vertical;
+        min-height: 90px;
+        font-family: inherit;
+      }
+      .counter {
+        color: var(--muted);
+        font-size: 0.78rem;
+        text-align: right;
+        margin-top: 4px;
+      }
+      .pf-username {
+        color: var(--muted);
+        font-size: 0.9rem;
+        margin-bottom: 4px;
+      }
+      .pf-bio {
+        margin: 6px 0 10px;
+        max-width: 60ch;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      input[type="password"]:focus,
+      input[type="text"]:focus,
+      textarea:focus {
+        border-color: var(--accent);
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: var(--on-accent);
+        border: 1px solid var(--accent);
+        border-radius: 10px;
+        padding: 12px 20px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        width: fit-content;
+        transition: filter 0.2s;
+      }
+      .btn-primary:hover {
+        filter: brightness(1.1);
+      }
+      .btn-primary:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .danger-card {
+        border-color: var(--danger);
+      }
+      .danger-card h2 {
+        color: var(--danger);
+      }
+      .btn-danger {
+        background: rgba(var(--danger-rgb), 0.1);
+        color: var(--danger);
+        border: 1px solid var(--danger);
+        border-radius: 10px;
+        padding: 12px 20px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        width: fit-content;
+        transition: 0.2s;
+      }
+      .btn-danger:hover:not(:disabled) {
+        background: var(--danger);
+        color: #fff;
+      }
+      .btn-danger:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .meter {
+        height: 10px;
+        border-radius: 999px;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        overflow: hidden;
+      }
+      .meter-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, var(--accent), var(--accent-2));
+        transition: width 0.4s ease;
+      }
+      .meter-fill.warn {
+        background: #d99a1f;
+      }
+      .meter-fill.full {
+        background: var(--danger);
+      }
+      .info-box {
+        color: var(--muted);
+        font-size: 0.9rem;
+        padding: 14px 16px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface);
+      }
+
+      /* ================= NOTICE ================= */
+      .notice {
+        display: none;
+        padding: 12px 16px;
+        border-radius: 10px;
+        font-size: 0.9rem;
+        border: 1px solid var(--accent);
+        background: rgba(var(--accent-rgb), 0.1);
+      }
+      .notice.show {
+        display: block;
+      }
+      .notice.error {
+        border-color: var(--danger);
+        background: rgba(var(--danger-rgb), 0.1);
+      }
+
+      .loading {
+        text-align: center;
+        color: var(--muted);
+        padding: 80px 0;
+      }
+
+      /* ================= RESPONSIVE ================= */
+      @media (max-width: 900px) {
+        nav {
+          flex-wrap: wrap;
+          padding: 14px 20px;
+        }
+        .nav-links {
+          order: 3;
+          width: 100%;
+          gap: 18px;
+          flex-wrap: wrap;
+        }
+        .two-col {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 560px) {
+        .stats {
+          grid-template-columns: 1fr;
+        }
+        .pf-avatar {
+          width: 68px;
+          height: 68px;
+          font-size: 1.8rem;
+        }
+      }
+      /* ================= SETTINGS ================= */
+      .page-title {
+        margin: 0 0 4px;
+        font-size: 1.6rem;
+        letter-spacing: -0.02em;
+      }
+      .page-lead {
+        margin: 0 0 6px;
+        color: var(--muted);
+        font-size: 0.95rem;
+        line-height: 1.55;
+      }
+      .rows > .setting-row + .setting-row {
+        border-top: 1px solid var(--line);
+      }
+      .setting-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding: 14px 0;
+      }
+      .setting-text {
+        min-width: 0;
+      }
+      .setting-title {
+        font-weight: 600;
+        font-size: 0.95rem;
+      }
+      .setting-help {
+        margin-top: 2px;
+        color: var(--muted);
+        font-size: 0.82rem;
+        line-height: 1.45;
+      }
+      .setting-control {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+      .setting-select {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        color: var(--text);
+        padding: 9px 12px;
+        font-size: 0.9rem;
+        outline: none;
+      }
+      .setting-select:focus {
+        border-color: var(--accent);
+      }
+      .setting-select:disabled {
+        opacity: 0.5;
+      }
+      input[type="range"] {
+        width: 170px;
+        accent-color: var(--accent);
+      }
+      output.range-value {
+        min-width: 46px;
+        text-align: right;
+        color: var(--muted);
+        font-size: 0.85rem;
+        font-variant-numeric: tabular-nums;
+      }
+      input[type="color"] {
+        width: 46px;
+        height: 34px;
+        padding: 2px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: transparent;
+        cursor: pointer;
+      }
+      .switch {
+        position: relative;
+        width: 44px;
+        height: 24px;
+        flex-shrink: 0;
+      }
+      .switch input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: pointer;
+        z-index: 1;
+      }
+      .switch .track {
+        position: absolute;
+        inset: 0;
+        border-radius: 999px;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        transition: 0.2s;
+      }
+      .switch .track::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--muted);
+        transition: 0.2s;
+      }
+      .switch input:checked + .track {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      .switch input:checked + .track::after {
+        transform: translateX(20px);
+        background: var(--on-accent);
+      }
+      .switch input:focus-visible + .track {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .theme-options {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+      .theme-option {
+        position: relative;
+      }
+      .theme-option input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: pointer;
+        z-index: 1;
+      }
+      .theme-option .tile {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--surface);
+        text-align: center;
+        font-size: 0.9rem;
+        transition: border-color 0.2s, box-shadow 0.2s;
+      }
+      .theme-option input:checked + .tile {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.15);
+      }
+      .theme-option input:focus-visible + .tile {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .swatch {
+        height: 46px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+      }
+      .swatch.dark {
+        background: linear-gradient(135deg, #0f1117 60%, #8f82f5 60%);
+      }
+      .swatch.light {
+        background: linear-gradient(135deg, #f7f8fb 60%, #5b4bd6 60%);
+      }
+      .swatch.system {
+        background: linear-gradient(90deg, #0f1117 50%, #f7f8fb 50%);
+      }
+      .actions-row {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .btn-secondary {
+        background: transparent;
+        border: 1px solid var(--line);
+        color: var(--text);
+        border-radius: 10px;
+        padding: 11px 18px;
+        font-size: 0.92rem;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .btn-secondary:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .saved-note {
+        color: var(--muted);
+        font-size: 0.85rem;
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+      .saved-note.show {
+        opacity: 1;
+      }
+      .link-accent {
+        color: var(--accent);
+      }
+      @media (max-width: 640px) {
+        .setting-row {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .theme-options {
+          grid-template-columns: 1fr;
+        }
+        input[type="range"] {
+          width: 100%;
+        }
+        .setting-control {
+          width: 100%;
+        }
+      }
+    </style>
+    <link rel="stylesheet" href="theme.css" />
+  </head>
+  <body>
+    <nav>
+      <a href="index.html" class="logo-block"
+        ><img src="logo.svg" alt="" class="logo-mark" /><span class="logo-text">Aether <b>Forge</b></span></a>
+      <div class="nav-links">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="projects.html" class="nav-link">Projects</a>
+        <a href="index.html#features" class="nav-link">Features</a>
+        <a href="community.html" class="nav-link">Community</a>
+        <a href="contact.html" class="nav-link">Contact</a>
+        <button
+          id="themeToggle"
+          class="theme-toggle"
+          type="button"
+          aria-label="Toggle theme"
+        >
+          ☀️
+        </button>
+      </div>
+      <div id="auth-section"></div>
+    </nav>
+
+    <main id="page">
+      <div>
+        <h1 class="page-title">Settings</h1>
+        <p class="page-lead">
+          Preferences for how Aether Forge looks and how the editor behaves.
+          They are saved in this browser and apply the next time you open the
+          editor. Your username, email and password are on your
+          <a href="profile.html" class="link-accent">profile page</a>.
+        </p>
+      </div>
+
+      <div id="notice" class="notice"></div>
+
+      <section class="card">
+        <h2>Appearance</h2>
+        <p class="sub">Choose how the whole site looks.</p>
+        <div class="theme-options" role="radiogroup" aria-label="Theme">
+          <label class="theme-option">
+            <input type="radio" name="theme" value="dark" />
+            <span class="tile"><span class="swatch dark"></span>Dark</span>
+          </label>
+          <label class="theme-option">
+            <input type="radio" name="theme" value="light" />
+            <span class="tile"><span class="swatch light"></span>Light</span>
+          </label>
+          <label class="theme-option">
+            <input type="radio" name="theme" value="system" />
+            <span class="tile"><span class="swatch system"></span>Match my device</span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Editor: workspace</h2>
+        <p class="sub">What the Constructor does when it opens.</p>
+        <div class="rows">
+          <div class="setting-row">
+            <div class="setting-text">
+              <div class="setting-title">Show the grid</div>
+              <div class="setting-help">The floor grid is visible when the editor opens. You can still toggle it with the Grid button.</div>
+            </div>
+            <label class="switch" aria-label="Show the grid">
+              <input type="checkbox" data-setting="showGrid" />
+              <span class="track"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-text">
+              <div class="setting-title">Autosave projects</div>
+              <div class="setting-help">Save your project automatically after you make a change. If this is off, use the Save button.</div>
+            </div>
+            <label class="switch" aria-label="Autosave projects">
+              <input type="checkbox" data-setting="autosave" />
+              <span class="track"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-text">
+              <div class="setting-title">Autosave delay</div>
+              <div class="setting-help">How long to wait after your last change before saving.</div>
+            </div>
+            <div class="setting-control">
+              <select class="setting-select" data-setting="autosaveSeconds" aria-label="Autosave delay"><option value="2">2 seconds</option><option value="5">5 seconds</option><option value="15">15 seconds</option></select>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-text">
+              <div class="setting-title">Snap on when the editor opens</div>
+              <div class="setting-help">Moving, rotating and scaling jump in fixed steps.</div>
+            </div>
+            <label class="switch" aria-label="Snap on when the editor opens">
+              <input type="checkbox" data-setting="snapOnStart" />
+              <span class="track"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-text">
+              <div class="setting-title">Move step</div>
+              <div class="setting-help">Distance moved per snap step, in scene units.</div>
+            </div>
+            <div class="setting-control">
+              <select class="setting-select" data-setting="snapMove" aria-label="Move step"><option value="0.1">0.1</option><option value="0.25">0.25</option><option value="0.5">0.5</option><option value="1">1</option></select>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-text">
+              <div class="setting-title">Rotation step</div>
+              <div class="setting-help">Angle turned per snap step.</div>
+            </div>
+            <div class="setting-control">
+              <select class="setting-select" data-setting="snapRotate" aria-label="Rotation step"><option value="5">5°</option><option value="15">15°</option><option value="45">45°</option><option value="90">90°</option></select>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-text">
+              <div class="setting-title">Scale step</div>
+              <div class="setting-help">Size change per snap step.</div>
+            </div>
+            <div class="setting-control">
+              <select class="setting-select" data-setting="snapScale" aria-label="Scale step"><option value="0.05">0.05</option><option value="0.1">0.1</option><option value="0.25">0.25</option></select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Editor: camera and performance</h2>
+        <p class="sub">How you move around the scene.</p>
+        <div class="rows">
+          <div class="setting-row">
+            <div class="setting-text">
+              <div class="setting-title">Field of view</div>
+              <div class="setting-help">A wider angle shows more of the scene. 45° is a natural look.</div>
+            </div>
+            <div class="setting-control">
+              <input type="range" min="30" max="80" step="1" data-setting="fov" aria-label="Field of view" />
+              <output class="range-value" data-output="fov"></output>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-text">
+              <div class="setting-title">Navigation speed</div>
+              <div class="setting-help">How fast the camera turns, zooms and pans.</div>
+            </div>
+            <div class="setting-control">
+              <input type="range" min="0.5" max="2" step="0.1" data-setting="navSpeed" aria-label="Navigation speed" />
+              <output class="range-value" data-output="navSpeed"></output>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-text">
+              <div class="setting-title">Smooth camera movement</div>
+              <div class="setting-help">The camera glides to a stop instead of halting instantly.</div>
+            </div>
+            <label class="switch" aria-label="Smooth camera movement">
+              <input type="checkbox" data-setting="smoothCamera" />
+              <span class="track"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-text">
+              <div class="setting-title">Graphics quality</div>
+              <div class="setting-help">Lower quality uses less battery and runs better on older computers.</div>
+            </div>
+            <div class="setting-control">
+              <select class="setting-select" data-setting="quality" aria-label="Graphics quality"><option value="performance">Performance</option><option value="balanced">Balanced</option><option value="high">High quality</option></select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Editor: new objects</h2>
+        <p class="sub">The look of shapes you add. Existing objects keep their own colours.</p>
+        <div class="rows">
+          <div class="setting-row">
+            <div class="setting-text">
+              <div class="setting-title">Colour</div>
+              <div class="setting-help">The starting colour of a new shape.</div>
+            </div>
+            <div class="setting-control">
+              <input type="color" data-setting="newObjectColor" aria-label="New object colour" />
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-text">
+              <div class="setting-title">Glow</div>
+              <div class="setting-help">Self-lighting of new shapes. 0% gives natural shading.</div>
+            </div>
+            <div class="setting-control">
+              <input type="range" min="0" max="1" step="0.05" data-setting="newObjectGlow" aria-label="Glow" />
+              <output class="range-value" data-output="newObjectGlow"></output>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-text">
+              <div class="setting-title">Opacity</div>
+              <div class="setting-help">100% is solid. Lower values make new shapes see-through.</div>
+            </div>
+            <div class="setting-control">
+              <input type="range" min="0.1" max="1" step="0.05" data-setting="newObjectOpacity" aria-label="Opacity" />
+              <output class="range-value" data-output="newObjectOpacity"></output>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="actions-row">
+        <button type="button" class="btn-secondary" id="resetBtn">Reset all settings</button>
+        <span class="saved-note" id="savedNote" role="status">Saved</span>
+      </div>
+    </main>
+
+    <script>
+      const notice = document.getElementById("notice");
+      const savedNote = document.getElementById("savedNote");
+      let savedTimer = null;
+
+      function safe(value) {
+        return String(value ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+        );
+      }
+
+      function showNotice(message, error = false) {
+        notice.textContent = message;
+        notice.className = "notice show" + (error ? " error" : "");
+      }
+
+      function flashSaved(ok) {
+        if (!ok) {
+          showNotice(
+            "Your browser is blocking storage, so these settings could not be saved.",
+            true,
+          );
+          return;
+        }
+        notice.className = "notice";
+        savedNote.classList.add("show");
+        clearTimeout(savedTimer);
+        savedTimer = setTimeout(() => savedNote.classList.remove("show"), 1500);
+      }
+
+      // ---------- showing the current values ----------
+      const controls = document.querySelectorAll("[data-setting]");
+
+      function formatOutput(key, value) {
+        const n = Number(value);
+        if (key === "fov") return Math.round(n) + "°";
+        if (key === "navSpeed") return n.toFixed(1) + "×";
+        return Math.round(n * 100) + "%"; // glow and opacity
+      }
+
+      function showValues(settings) {
+        controls.forEach((el) => {
+          const value = settings[el.dataset.setting];
+          if (el.type === "checkbox") el.checked = !!value;
+          else el.value = String(value);
+        });
+        document.querySelectorAll("[data-output]").forEach((out) => {
+          out.textContent = formatOutput(out.dataset.output, settings[out.dataset.output]);
+        });
+        // The delay only matters when autosave is on
+        document.querySelector('[data-setting="autosaveSeconds"]').disabled =
+          !settings.autosave;
+      }
+
+      // ---------- saving a change ----------
+      controls.forEach((el) => {
+        const eventName = el.type === "range" || el.type === "color" ? "input" : "change";
+        el.addEventListener(eventName, () => {
+          const value = el.type === "checkbox" ? el.checked : el.value;
+          const result = AFSettings.set({ [el.dataset.setting]: value });
+          showValues(result.settings);
+          flashSaved(result.saved);
+        });
+      });
+
+      // ---------- theme ----------
+      const themeRadios = document.querySelectorAll('input[name="theme"]');
+      function showTheme() {
+        const current = window.AFTheme ? window.AFTheme.get() : "dark";
+        themeRadios.forEach((radio) => (radio.checked = radio.value === current));
+      }
+      themeRadios.forEach((radio) =>
+        radio.addEventListener("change", () => {
+          if (window.AFTheme) window.AFTheme.set(radio.value);
+          flashSaved(true);
+        }),
+      );
+      // Keep the radio buttons right when the header button changes the theme
+      new MutationObserver(showTheme).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["data-theme"],
+      });
+
+      // ---------- reset ----------
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        if (!confirm("Reset the theme and all editor settings to their defaults?")) return;
+        showValues(AFSettings.reset());
+        if (window.AFTheme) window.AFTheme.set("dark");
+        showTheme();
+        flashSaved(true);
+      });
+
+      // ---------- account area of the header ----------
+      async function renderAuth() {
+        const authSection = document.getElementById("auth-section");
+        try {
+          const response = await fetch("/api/auth/me", { credentials: "include" });
+          const data = await response.json();
+          if (!data.authenticated || !data.user) throw new Error("Not signed in");
+
+          authSection.innerHTML = `
+            <a href="profile.html" class="operative-badge" title="View profile">${safe(data.user.username)}</a>
+            <button class="btn-nav-logout" id="logout-btn" type="button">Logout</button>`;
+          document.getElementById("logout-btn").addEventListener("click", async () => {
+            try {
+              await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
+            } catch {}
+            window.location.href = "index.html";
+          });
+        } catch {
+          authSection.innerHTML =
+            '<a href="login.html" class="btn-nav-login">Login</a><a href="signup.html" class="btn-nav-register">Register</a>';
+        }
+      }
+
+      showValues(AFSettings.get());
+      showTheme();
+      renderAuth();
+    </script>
+  </body>
+</html>
