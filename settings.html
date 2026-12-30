@@ -636,7 +636,9 @@
         background: var(--surface);
         text-align: center;
         font-size: 0.9rem;
-        transition: border-color 0.2s, box-shadow 0.2s;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
       }
       .theme-option input:checked + .tile {
         border-color: var(--accent);
@@ -713,13 +715,17 @@
   <body>
     <nav>
       <a href="index.html" class="logo-block"
-        ><img src="logo.svg" alt="" class="logo-mark" /><span class="logo-text">Aether <b>Forge</b></span></a>
+        ><img src="logo.svg" alt="" class="logo-mark" /><span class="logo-text"
+          >Aether <b>Forge</b></span
+        ></a
+      >
       <div class="nav-links">
         <a href="index.html" class="nav-link">Home</a>
         <a href="projects.html" class="nav-link">Projects</a>
         <a href="index.html#features" class="nav-link">Features</a>
         <a href="community.html" class="nav-link">Community</a>
         <a href="contact.html" class="nav-link">Contact</a>
+        <a href="settings.html" class="nav-link">Settings</a>
         <button
           id="themeToggle"
           class="theme-toggle"
@@ -759,7 +765,9 @@
           </label>
           <label class="theme-option">
             <input type="radio" name="theme" value="system" />
-            <span class="tile"><span class="swatch system"></span>Match my device</span>
+            <span class="tile"
+              ><span class="swatch system"></span>Match my device</span
+            >
           </label>
         </div>
       </section>
@@ -771,7 +779,10 @@
           <div class="setting-row">
             <div class="setting-text">
               <div class="setting-title">Show the grid</div>
-              <div class="setting-help">The floor grid is visible when the editor opens. You can still toggle it with the Grid button.</div>
+              <div class="setting-help">
+                The floor grid is visible when the editor opens. You can still
+                toggle it with the Grid button.
+              </div>
             </div>
             <label class="switch" aria-label="Show the grid">
               <input type="checkbox" data-setting="showGrid" />
@@ -781,7 +792,10 @@
           <div class="setting-row">
             <div class="setting-text">
               <div class="setting-title">Autosave projects</div>
-              <div class="setting-help">Save your project automatically after you make a change. If this is off, use the Save button.</div>
+              <div class="setting-help">
+                Save your project automatically after you make a change. If this
+                is off, use the Save button.
+              </div>
             </div>
             <label class="switch" aria-label="Autosave projects">
               <input type="checkbox" data-setting="autosave" />
@@ -791,16 +805,28 @@
           <div class="setting-row">
             <div class="setting-text">
               <div class="setting-title">Autosave delay</div>
-              <div class="setting-help">How long to wait after your last change before saving.</div>
+              <div class="setting-help">
+                How long to wait after your last change before saving.
+              </div>
             </div>
             <div class="setting-control">
-              <select class="setting-select" data-setting="autosaveSeconds" aria-label="Autosave delay"><option value="2">2 seconds</option><option value="5">5 seconds</option><option value="15">15 seconds</option></select>
+              <select
+                class="setting-select"
+                data-setting="autosaveSeconds"
+                aria-label="Autosave delay"
+              >
+                <option value="2">2 seconds</option>
+                <option value="5">5 seconds</option>
+                <option value="15">15 seconds</option>
+              </select>
             </div>
           </div>
           <div class="setting-row">
             <div class="setting-text">
               <div class="setting-title">Snap on when the editor opens</div>
-              <div class="setting-help">Moving, rotating and scaling jump in fixed steps.</div>
+              <div class="setting-help">
+                Moving, rotating and scaling jump in fixed steps.
+              </div>
             </div>
             <label class="switch" aria-label="Snap on when the editor opens">
               <input type="checkbox" data-setting="snapOnStart" />
@@ -810,10 +836,21 @@
           <div class="setting-row">
             <div class="setting-text">
               <div class="setting-title">Move step</div>
-              <div class="setting-help">Distance moved per snap step, in scene units.</div>
+              <div class="setting-help">
+                Distance moved per snap step, in scene units.
+              </div>
             </div>
             <div class="setting-control">
-              <select class="setting-select" data-setting="snapMove" aria-label="Move step"><option value="0.1">0.1</option><option value="0.25">0.25</option><option value="0.5">0.5</option><option value="1">1</option></select>
+              <select
+                class="setting-select"
+                data-setting="snapMove"
+                aria-label="Move step"
+              >
+                <option value="0.1">0.1</option>
+                <option value="0.25">0.25</option>
+                <option value="0.5">0.5</option>
+                <option value="1">1</option>
+              </select>
             </div>
           </div>
           <div class="setting-row">
@@ -822,7 +859,16 @@
               <div class="setting-help">Angle turned per snap step.</div>
             </div>
             <div class="setting-control">
-              <select class="setting-select" data-setting="snapRotate" aria-label="Rotation step"><option value="5">5°</option><option value="15">15°</option><option value="45">45°</option><option value="90">90°</option></select>
+              <select
+                class="setting-select"
+                data-setting="snapRotate"
+                aria-label="Rotation step"
+              >
+                <option value="5">5°</option>
+                <option value="15">15°</option>
+                <option value="45">45°</option>
+                <option value="90">90°</option>
+              </select>
             </div>
           </div>
           <div class="setting-row">
@@ -831,7 +877,15 @@
               <div class="setting-help">Size change per snap step.</div>
             </div>
             <div class="setting-control">
-              <select class="setting-select" data-setting="snapScale" aria-label="Scale step"><option value="0.05">0.05</option><option value="0.1">0.1</option><option value="0.25">0.25</option></select>
+              <select
+                class="setting-select"
+                data-setting="snapScale"
+                aria-label="Scale step"
+              >
+                <option value="0.05">0.05</option>
+                <option value="0.1">0.1</option>
+                <option value="0.25">0.25</option>
+              </select>
             </div>
           </div>
         </div>
@@ -844,27 +898,47 @@
           <div class="setting-row">
             <div class="setting-text">
               <div class="setting-title">Field of view</div>
-              <div class="setting-help">A wider angle shows more of the scene. 45° is a natural look.</div>
+              <div class="setting-help">
+                A wider angle shows more of the scene. 45° is a natural look.
+              </div>
             </div>
             <div class="setting-control">
-              <input type="range" min="30" max="80" step="1" data-setting="fov" aria-label="Field of view" />
+              <input
+                type="range"
+                min="30"
+                max="80"
+                step="1"
+                data-setting="fov"
+                aria-label="Field of view"
+              />
               <output class="range-value" data-output="fov"></output>
             </div>
           </div>
           <div class="setting-row">
             <div class="setting-text">
               <div class="setting-title">Navigation speed</div>
-              <div class="setting-help">How fast the camera turns, zooms and pans.</div>
+              <div class="setting-help">
+                How fast the camera turns, zooms and pans.
+              </div>
             </div>
             <div class="setting-control">
-              <input type="range" min="0.5" max="2" step="0.1" data-setting="navSpeed" aria-label="Navigation speed" />
+              <input
+                type="range"
+                min="0.5"
+                max="2"
+                step="0.1"
+                data-setting="navSpeed"
+                aria-label="Navigation speed"
+              />
               <output class="range-value" data-output="navSpeed"></output>
             </div>
           </div>
           <div class="setting-row">
             <div class="setting-text">
               <div class="setting-title">Smooth camera movement</div>
-              <div class="setting-help">The camera glides to a stop instead of halting instantly.</div>
+              <div class="setting-help">
+                The camera glides to a stop instead of halting instantly.
+              </div>
             </div>
             <label class="switch" aria-label="Smooth camera movement">
               <input type="checkbox" data-setting="smoothCamera" />
@@ -874,10 +948,21 @@
           <div class="setting-row">
             <div class="setting-text">
               <div class="setting-title">Graphics quality</div>
-              <div class="setting-help">Lower quality uses less battery and runs better on older computers.</div>
+              <div class="setting-help">
+                Lower quality uses less battery and runs better on older
+                computers.
+              </div>
             </div>
             <div class="setting-control">
-              <select class="setting-select" data-setting="quality" aria-label="Graphics quality"><option value="performance">Performance</option><option value="balanced">Balanced</option><option value="high">High quality</option></select>
+              <select
+                class="setting-select"
+                data-setting="quality"
+                aria-label="Graphics quality"
+              >
+                <option value="performance">Performance</option>
+                <option value="balanced">Balanced</option>
+                <option value="high">High quality</option>
+              </select>
             </div>
           </div>
         </div>
@@ -885,42 +970,73 @@
 
       <section class="card">
         <h2>Editor: new objects</h2>
-        <p class="sub">The look of shapes you add. Existing objects keep their own colours.</p>
+        <p class="sub">
+          The look of shapes you add. Existing objects keep their own colours.
+        </p>
         <div class="rows">
           <div class="setting-row">
             <div class="setting-text">
               <div class="setting-title">Colour</div>
-              <div class="setting-help">The starting colour of a new shape.</div>
+              <div class="setting-help">
+                The starting colour of a new shape.
+              </div>
             </div>
             <div class="setting-control">
-              <input type="color" data-setting="newObjectColor" aria-label="New object colour" />
+              <input
+                type="color"
+                data-setting="newObjectColor"
+                aria-label="New object colour"
+              />
             </div>
           </div>
           <div class="setting-row">
             <div class="setting-text">
               <div class="setting-title">Glow</div>
-              <div class="setting-help">Self-lighting of new shapes. 0% gives natural shading.</div>
+              <div class="setting-help">
+                Self-lighting of new shapes. 0% gives natural shading.
+              </div>
             </div>
             <div class="setting-control">
-              <input type="range" min="0" max="1" step="0.05" data-setting="newObjectGlow" aria-label="Glow" />
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.05"
+                data-setting="newObjectGlow"
+                aria-label="Glow"
+              />
               <output class="range-value" data-output="newObjectGlow"></output>
             </div>
           </div>
           <div class="setting-row">
             <div class="setting-text">
               <div class="setting-title">Opacity</div>
-              <div class="setting-help">100% is solid. Lower values make new shapes see-through.</div>
+              <div class="setting-help">
+                100% is solid. Lower values make new shapes see-through.
+              </div>
             </div>
             <div class="setting-control">
-              <input type="range" min="0.1" max="1" step="0.05" data-setting="newObjectOpacity" aria-label="Opacity" />
-              <output class="range-value" data-output="newObjectOpacity"></output>
+              <input
+                type="range"
+                min="0.1"
+                max="1"
+                step="0.05"
+                data-setting="newObjectOpacity"
+                aria-label="Opacity"
+              />
+              <output
+                class="range-value"
+                data-output="newObjectOpacity"
+              ></output>
             </div>
           </div>
         </div>
       </section>
 
       <div class="actions-row">
-        <button type="button" class="btn-secondary" id="resetBtn">Reset all settings</button>
+        <button type="button" class="btn-secondary" id="resetBtn">
+          Reset all settings
+        </button>
         <span class="saved-note" id="savedNote" role="status">Saved</span>
       </div>
     </main>
@@ -934,7 +1050,13 @@
         return String(value ?? "").replace(
           /[&<>"']/g,
           (c) =>
-            ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
         );
       }
 
@@ -974,7 +1096,10 @@
           else el.value = String(value);
         });
         document.querySelectorAll("[data-output]").forEach((out) => {
-          out.textContent = formatOutput(out.dataset.output, settings[out.dataset.output]);
+          out.textContent = formatOutput(
+            out.dataset.output,
+            settings[out.dataset.output],
+          );
         });
         // The delay only matters when autosave is on
         document.querySelector('[data-setting="autosaveSeconds"]').disabled =
@@ -983,7 +1108,8 @@
 
       // ---------- saving a change ----------
       controls.forEach((el) => {
-        const eventName = el.type === "range" || el.type === "color" ? "input" : "change";
+        const eventName =
+          el.type === "range" || el.type === "color" ? "input" : "change";
         el.addEventListener(eventName, () => {
           const value = el.type === "checkbox" ? el.checked : el.value;
           const result = AFSettings.set({ [el.dataset.setting]: value });
@@ -996,7 +1122,9 @@
       const themeRadios = document.querySelectorAll('input[name="theme"]');
       function showTheme() {
         const current = window.AFTheme ? window.AFTheme.get() : "dark";
-        themeRadios.forEach((radio) => (radio.checked = radio.value === current));
+        themeRadios.forEach(
+          (radio) => (radio.checked = radio.value === current),
+        );
       }
       themeRadios.forEach((radio) =>
         radio.addEventListener("change", () => {
@@ -1012,7 +1140,10 @@
 
       // ---------- reset ----------
       document.getElementById("resetBtn").addEventListener("click", () => {
-        if (!confirm("Reset the theme and all editor settings to their defaults?")) return;
+        if (
+          !confirm("Reset the theme and all editor settings to their defaults?")
+        )
+          return;
         showValues(AFSettings.reset());
         if (window.AFTheme) window.AFTheme.set("dark");
         showTheme();
@@ -1023,19 +1154,27 @@
       async function renderAuth() {
         const authSection = document.getElementById("auth-section");
         try {
-          const response = await fetch("/api/auth/me", { credentials: "include" });
+          const response = await fetch("/api/auth/me", {
+            credentials: "include",
+          });
           const data = await response.json();
-          if (!data.authenticated || !data.user) throw new Error("Not signed in");
+          if (!data.authenticated || !data.user)
+            throw new Error("Not signed in");
 
           authSection.innerHTML = `
             <a href="profile.html" class="operative-badge" title="View profile">${safe(data.user.username)}</a>
             <button class="btn-nav-logout" id="logout-btn" type="button">Logout</button>`;
-          document.getElementById("logout-btn").addEventListener("click", async () => {
-            try {
-              await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
-            } catch {}
-            window.location.href = "index.html";
-          });
+          document
+            .getElementById("logout-btn")
+            .addEventListener("click", async () => {
+              try {
+                await fetch("/api/auth/logout", {
+                  method: "POST",
+                  credentials: "include",
+                });
+              } catch {}
+              window.location.href = "index.html";
+            });
         } catch {
           authSection.innerHTML =
             '<a href="login.html" class="btn-nav-login">Login</a><a href="signup.html" class="btn-nav-register">Register</a>';
