@@ -16,6 +16,7 @@ from backend.extensions import db
 from backend.models.user import User
 from backend.models.project import Project
 from backend.models.community_asset import CommunityAsset
+from backend.models.community_favourite import CommunityFavourite
 from backend.models.email_change import EmailChangeRequest
 from backend.models.password_reset import PasswordResetToken
 from backend.email_service import send_email, EmailNotConfigured, EmailSendError
@@ -641,6 +642,22 @@ def delete_account():
 
     # --- 2. delete database rows (one transaction) --------------------
     try:
+        # Favourites on this user's models, and this user's own favourites
+        own_asset_ids = [
+            asset_id for (asset_id,) in db.session.query(
+                CommunityAsset.id
+            ).filter(CommunityAsset.user_id == user_id).all()
+        ]
+
+        if own_asset_ids:
+            CommunityFavourite.query.filter(
+                CommunityFavourite.asset_id.in_(own_asset_ids)
+            ).delete(synchronize_session=False)
+
+        CommunityFavourite.query.filter_by(
+            user_id=user_id
+        ).delete(synchronize_session=False)
+
         CommunityAsset.query.filter_by(
             user_id=user_id
         ).delete(synchronize_session=False)

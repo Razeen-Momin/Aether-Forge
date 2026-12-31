@@ -5,10 +5,12 @@ from datetime import datetime
 import requests
 from flask import Blueprint, Response, current_app, jsonify, request, session
 from sqlalchemy import asc, desc, func, or_
+from sqlalchemy.exc import IntegrityError
 from werkzeug.utils import secure_filename
 
 from backend.extensions import db
 from backend.models.community_asset import CommunityAsset
+from backend.models.community_favourite import CommunityFavourite
 from backend.models.user import User
 
 community_bp = Blueprint("community", __name__, url_prefix="/api/community")
@@ -160,7 +162,7 @@ def _signed_url(config, storage_path, seconds=SIGNED_URL_SECONDS):
     return f"{project_url}/storage/v1{signed_path}"
 
 
-def _asset_json(asset, owner_name=None):
+def _asset_json(asset, owner_name=None, favourites_count=0, is_favourite=False):
     return {
         "id": asset.id,
         "title": asset.title,
@@ -175,6 +177,8 @@ def _asset_json(asset, owner_name=None):
             if asset.owner else "Unknown"
         ),
         "creator_id": asset.user_id,
+        "favourites_count": favourites_count,
+        "is_favourite": is_favourite,
         "created_at": asset.created_at.isoformat() + "Z",
         "thumbnail_url": (
             f"/api/community/{asset.id}/thumbnail"
@@ -183,7 +187,39 @@ def _asset_json(asset, owner_name=None):
         ),
     }
 
-def _sort_order(sort):
+
+def _favourite_info(asset_ids, user_id):
+    """For a page of models: how many favourites each has, and which of
+    them the logged-in user has favourited."""
+    if not asset_ids:
+        return {}, set()
+
+    counts = dict(
+        db.session.query(
+            CommunityFavourite.asset_id,
+            func.count(CommunityFavourite.id)
+        )
+        .filter(CommunityFavourite.asset_id.in_(asset_ids))
+        .group_by(CommunityFavourite.asset_id)
+        .all()
+    )
+
+    mine = set()
+    if user_id:
+        mine = {
+            row[0]
+            for row in db.session.query(CommunityFavourite.asset_id)
+            .filter(
+                CommunityFavourite.user_id == user_id,
+                CommunityFavourite.asset_id.in_(asset_ids),
+            )
+            .all()
+        }
+
+    return counts, mine
+
+
+def _sort_order(sort, like_count=None):
     """ORDER BY terms for the Community list. The final id term keeps the
     order stable, so "Load more" never repeats or skips a model."""
     title_lower = func.lower(CommunityAsset.title)
@@ -193,6 +229,12 @@ def _sort_order(sort):
     if sort == "downloads":
         return (
             desc(CommunityAsset.downloads_count),
+            desc(CommunityAsset.created_at),
+            desc(CommunityAsset.id),
+        )
+    if sort == "liked" and like_count is not None:
+        return (
+            desc(func.coalesce(like_count, 0)),
             desc(CommunityAsset.created_at),
             desc(CommunityAsset.id),
         )
@@ -220,9 +262,25 @@ def list_community_assets():
     )
 
     mine = request.args.get("mine") == "true"
+    favourites = request.args.get("favourites") == "true"
     user_id = session.get("user_id")
 
-    if mine:
+    if favourites:
+        if not user_id:
+            return jsonify({"message": "Please log in to view your favourites."}), 401
+
+        # Public models, plus your own private ones, that you favourited
+        query = query.join(
+            CommunityFavourite,
+            CommunityFavourite.asset_id == CommunityAsset.id
+        ).filter(
+            CommunityFavourite.user_id == user_id,
+            or_(
+                CommunityAsset.visibility == "public",
+                CommunityAsset.user_id == user_id,
+            ),
+        )
+    elif mine:
         if not user_id:
             return jsonify({"message": "Please log in to view your uploads."}), 401
 
@@ -240,14 +298,39 @@ def list_community_assets():
     if category:
         query = query.filter(CommunityAsset.category == category)
 
+    like_counts = None
+    if sort == "liked":
+        like_counts = (
+            db.session.query(
+                CommunityFavourite.asset_id.label("asset_id"),
+                func.count(CommunityFavourite.id).label("n"),
+            )
+            .group_by(CommunityFavourite.asset_id)
+            .subquery()
+        )
+        query = query.outerjoin(
+            like_counts, like_counts.c.asset_id == CommunityAsset.id
+        )
+
     total = query.count()
-    rows = query.order_by(*_sort_order(sort)).offset(
+    rows = query.order_by(
+        *_sort_order(sort, like_counts.c.n if like_counts is not None else None)
+    ).offset(
         (page - 1) * per_page
     ).limit(per_page).all()
 
+    counts, my_favourites = _favourite_info(
+        [asset.id for asset, _, _ in rows], user_id
+    )
+
     return jsonify({
         "assets": [
-            _asset_json(asset, display_name or username)
+            _asset_json(
+                asset,
+                display_name or username,
+                counts.get(asset.id, 0),
+                asset.id in my_favourites,
+            )
             for asset, username, display_name in rows
         ],
         "page": page,
@@ -478,6 +561,51 @@ def update_asset_thumbnail(asset_id):
     db.session.commit()
     return jsonify({"thumbnail_url": _asset_json(asset)["thumbnail_url"]}), 200
 
+
+def _favourite_response(asset_id, favourited):
+    count = CommunityFavourite.query.filter_by(asset_id=asset_id).count()
+    return jsonify({"favourited": favourited, "favourites_count": count}), 200
+
+
+@community_bp.put("/<int:asset_id>/favourite")
+def add_favourite(asset_id):
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"message": "Please log in to save favourites."}), 401
+
+    asset = db.session.get(CommunityAsset, asset_id)
+    # Private models can only be seen (and saved) by their owner
+    if not asset or (asset.visibility == "private" and asset.user_id != user_id):
+        return jsonify({"message": "Model not found."}), 404
+
+    already = CommunityFavourite.query.filter_by(
+        user_id=user_id, asset_id=asset_id
+    ).first()
+
+    if not already:
+        db.session.add(CommunityFavourite(user_id=user_id, asset_id=asset_id))
+        try:
+            db.session.commit()
+        except IntegrityError:
+            db.session.rollback()  # a double click: it is already saved
+
+    return _favourite_response(asset_id, True)
+
+
+@community_bp.delete("/<int:asset_id>/favourite")
+def remove_favourite(asset_id):
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"message": "Please log in to manage favourites."}), 401
+
+    CommunityFavourite.query.filter_by(
+        user_id=user_id, asset_id=asset_id
+    ).delete(synchronize_session=False)
+    db.session.commit()
+
+    return _favourite_response(asset_id, False)
+
+
 @community_bp.get("/<int:asset_id>/view-url")
 def get_asset_view_url(asset_id):
     """Temporary link used by the 3D viewer pop-up. Public models are open
@@ -504,6 +632,7 @@ def get_asset_view_url(asset_id):
         "file_format": asset.file_format,
         "file_size": asset.file_size,
     }), 200
+
 
 @community_bp.get("/<int:asset_id>/source-url")
 def get_asset_source_url(asset_id):
@@ -639,7 +768,7 @@ def update_community_asset_file(asset_id):
     if len(file_data) > 50 * 1024 * 1024:
         return jsonify({"message": "File exceeds the 50 MB limit."}), 400
 
-        # Only block when the new version is BIGGER and would pass the limit,
+    # Only block when the new version is BIGGER and would pass the limit,
     # so a user at the limit can still save a same-size or smaller edit.
     old_size = asset.file_size or 0
     if len(file_data) > old_size:
@@ -739,6 +868,10 @@ def delete_community_asset(asset_id):
     if response.status_code not in (200, 204):
         current_app.logger.error("Supabase delete failed: %s", _storage_error(response))
         return jsonify({"message": "Cloud storage could not delete this file."}), 502
+
+    CommunityFavourite.query.filter_by(
+        asset_id=asset.id
+    ).delete(synchronize_session=False)
 
     db.session.delete(asset)
     db.session.commit()

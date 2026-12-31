@@ -704,6 +704,39 @@
       .load-more-row .btn {
         min-width: 160px;
       }
+            /* favourites */
+      .fav-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+      .fav-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 11px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: transparent;
+        color: var(--muted);
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .fav-btn:hover {
+        border-color: var(--accent-2);
+        color: var(--accent-2);
+      }
+      .fav-btn.active {
+        border-color: var(--accent-2);
+        color: var(--accent-2);
+        background: rgba(var(--accent-2-rgb), 0.12);
+      }
+      .fav-btn:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
     </style>
     <link rel="stylesheet" href="theme.css" />
   </head>
@@ -753,12 +786,14 @@
           <option value="newest">Newest first</option>
           <option value="oldest">Oldest first</option>
           <option value="downloads">Most downloaded</option>
+          <option value="liked">Most favourited</option>
           <option value="title">Title A–Z</option></select
         ><button class="btn" id="uploadOpen">＋ Upload model</button>
       </div>
       <div class="tabs">
         <button class="tab active" data-tab="explore">Explore</button
         ><button class="tab" data-tab="mine">My uploads</button>
+          ><button class="tab" data-tab="favourites">♥ Favourites</button>
       </div>
       <section id="assetGrid" class="grid">
         <div class="loading">Loading community models…</div>
@@ -1038,8 +1073,18 @@
           <span>↓ ${asset.downloads_count || 0} downloads</span>
         </div>
 
-        <div class="small-note">
-          Uploaded ${safe(date)}
+               <div class="small-note fav-row">
+          <span>Uploaded ${safe(date)}</span>
+          <button
+            type="button"
+            class="fav-btn ${asset.is_favourite ? "active" : ""}"
+            data-fav="${asset.id}"
+            aria-pressed="${asset.is_favourite ? "true" : "false"}"
+            title="${asset.is_favourite ? "Remove from favourites" : "Add to favourites"}"
+          >
+            <span class="fav-heart">${asset.is_favourite ? "♥" : "♡"}</span>
+            <span class="fav-count">${asset.favourites_count || 0}</span>
+          </button>
         </div>
 
         <div class="actions">
@@ -1160,6 +1205,18 @@
       let loadedAssets = 0;
       let loadingMore = false;
 
+      function emptyMessage() {
+        if (activeTab === "mine") return "You have not uploaded any models yet.";
+        if (activeTab === "favourites") {
+          return "No favourites yet. Tap the ♡ on a model to save it here.";
+        }
+        return "No models found. Try another search or upload the first model.";
+      }
+
+      // Models currently shown, so "Edit details" can find them without
+      // asking the server again
+      const assetCache = new Map();
+
       function buildListParams(page) {
         const params = new URLSearchParams();
         const q = document.getElementById("searchInput").value.trim();
@@ -1169,6 +1226,7 @@
         if (category) params.set("category", category);
         if (sort) params.set("sort", sort);
         if (activeTab === "mine") params.set("mine", "true");
+        if (activeTab === "favourites") params.set("favourites", "true");
         params.set("page", page);
         params.set("per_page", PAGE_SIZE);
         return params;
@@ -1199,21 +1257,19 @@
         loadedAssets = 0;
 
         try {
-          if (activeTab === "mine" && !currentUser) {
-            grid.innerHTML =
-              '<div class="empty">Please log in to view your uploads.</div>';
+          if ((activeTab === "mine" || activeTab === "favourites") && !currentUser) {
+            grid.innerHTML = `<div class="empty">Please log in to view your ${activeTab === "mine" ? "uploads" : "favourites"}.</div>`;
             return;
           }
-
           const data = await api("/api/community?" + buildListParams(1).toString());
           const assets = data.assets || [];
           totalAssets = data.total || 0;
           loadedAssets = assets.length;
+          assets.forEach((a) => assetCache.set(a.id, a));
 
           grid.innerHTML = assets.length
             ? assets.map(card).join("")
-            : `<div class="empty">${activeTab === "mine" ? "You have not uploaded any models yet." : "No models found. Try another search or upload the first model."}</div>`;
-
+                      : `<div class="empty">${emptyMessage()}</div>`;
           updateLoadMore();
           if (typeof backfillThumbnails === "function") {
             backfillThumbnails(assets); // runs in the background
@@ -1242,6 +1298,7 @@
           currentPage += 1;
           totalAssets = data.total || totalAssets;
           loadedAssets += assets.length;
+          assets.forEach((a) => assetCache.set(a.id, a));
 
           grid.insertAdjacentHTML("beforeend", assets.map(card).join(""));
           if (typeof backfillThumbnails === "function") {
@@ -1372,10 +1429,7 @@
 
         if (edit) {
           try {
-            const data = await api("/api/community?mine=true");
-            const asset = (data.assets || []).find(
-              (item) => String(item.id) === edit.dataset.edit,
-            );
+            const asset = assetCache.get(Number(edit.dataset.edit));
 
             if (!asset) {
               showNotice("Could not find your uploaded model.", true);
@@ -1486,6 +1540,51 @@
         } catch (error) {
           showNotice(error.message, true);
         }
+      });
+            // ---------- favourites ----------
+      async function toggleFavourite(button) {
+        if (!currentUser) {
+          showNotice("Please log in to save favourites.", true);
+          return;
+        }
+
+        const wasActive = button.classList.contains("active");
+        button.disabled = true;
+
+        try {
+          const data = await api(`/api/community/${button.dataset.fav}/favourite`, {
+            method: wasActive ? "DELETE" : "PUT",
+          });
+
+          button.classList.toggle("active", data.favourited);
+          button.setAttribute("aria-pressed", String(data.favourited));
+          button.title = data.favourited
+            ? "Remove from favourites"
+            : "Add to favourites";
+          button.querySelector(".fav-heart").textContent = data.favourited ? "♥" : "♡";
+          button.querySelector(".fav-count").textContent = data.favourites_count;
+
+          // On the Favourites tab, un-favourited models leave the list
+          if (!data.favourited && activeTab === "favourites") {
+            const cardElement = button.closest(".asset");
+            if (cardElement) cardElement.remove();
+            totalAssets = Math.max(0, totalAssets - 1);
+            loadedAssets = Math.max(0, loadedAssets - 1);
+            updateLoadMore();
+            if (!grid.querySelector(".asset")) {
+              grid.innerHTML = `<div class="empty">${emptyMessage()}</div>`;
+            }
+          }
+        } catch (error) {
+          showNotice(error.message, true);
+        } finally {
+          button.disabled = false;
+        }
+      }
+
+      grid.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-fav]");
+        if (button) toggleFavourite(button);
       });
       init();
     </script>
